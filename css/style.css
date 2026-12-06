@@ -483,7 +483,10 @@ button.demo-btn { width: 100%; margin-bottom: 8px; }
    Sto je okrenut za 90°: igrač #1 (player 0) levo, #2 (player 1) desno.
    Oba igrača gledaju ekran odozdo, pa su karte i tekst uspravni za oba. */
 body.keys {
-  --cw: min(calc((100dvh - 230px) / 2.1), 10.5vw, 170px);
+  /* --ch i --radius se računaju iz --cw, pa moraju ponovo i ovde (inače ostaju vrednosti iz :root) */
+  --cw: max(70px, min(calc((100dvh - 380px) / 1.4), 14vw, 240px));
+  --ch: calc(var(--cw) * 1.4);
+  --radius: calc(var(--cw) * 0.11);
 }
 .keys #app {
   grid-template-rows: 1fr;
@@ -499,14 +502,22 @@ body.keys {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 18px;
 }
+/* gomile su tačno u visini sredine stola; natpisi i tasteri su ispod njih */
+.keys .side, .keys .aside, .keys .key-help {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.keys .side { top: calc(50% + var(--ch) / 2 + 44px); }
+.keys .aside { top: calc(50% + var(--ch) / 2 + 84px); }
+.keys .key-help { top: calc(50% + var(--ch) / 2 + 140px); width: max-content; }
 /* zatvorena gomila bliže igračevoj ivici ekrana, otvorena bliže sredini */
 .keys .pile-col { flex-direction: row; gap: calc(var(--cw) * 0.3); }
 .keys #zone-0 .pile-col { flex-direction: row-reverse; }
 .keys .badge { top: calc(100% + 8px); right: auto; left: 50%; transform: translateX(-50%); }
-.keys .side, .keys .aside { align-self: center; align-items: center; padding: 0; }
-.keys .side { margin-top: 26px; flex-direction: row; gap: 14px; }
+.keys .side, .keys .aside { align-items: center; padding: 0; }
+.keys .side { flex-direction: row; gap: 14px; }
 .keys .slot { width: var(--cw); height: var(--ch); }
 .keys .slot > .card { rotate: var(--tilt, 0deg); }
 .keys .card.ghost { rotate: 12deg; }
