@@ -1,7 +1,9 @@
 // Demonstracija za početnike: kratka partija na pravom stolu koju vodi skripta.
 // Svi potezi idu kroz pravi engine (apply), pa demo uvek prati prava pravila.
-// Igrač 0 (dole) je „ti“, igrač 1 (gore) je protivnik.
+// Igrač 0 (dole, na laptopu levo) je „ti“, igrač 1 je protivnik.
+// Na telefonu potezi se pokazuju prstom, a na laptopu (keys) pritisnutim tasterima.
 import { createGame, apply } from './engine.js';
+import { KEYS } from './ui.js';
 
 const card = (r, s) => ({ id: s * 13 + r, r, s });
 // Vrhovi zatvorenih gomila, odozdo nagore (poslednja karta se prva okreće).
@@ -71,7 +73,7 @@ class Aborted extends Error {}
  * Pokreće demo na stolu. Vraća { done, abort }: `done` se razrešava kad se demo završi ili prekine.
  * ui – objekat iz createUI; sfx – audio.js; t – prevod; caption – element za natpis.
  */
-export function runDemo({ ui, sfx, t, caption }) {
+export function runDemo({ ui, sfx, t, caption, keys = false }) {
   let state = demoGame();
   let aborted = false;
   const timeouts = new Set();
@@ -121,20 +123,56 @@ export function runDemo({ ui, sfx, t, caption }) {
   };
   const slotOf = (kind, p) => ui.slot(kind, p);
 
-  /** Natpis stoji preko zatvorene gomile igrača koji nije na potezu – ta gomila tada nije bitna. */
+  /**
+   * Natpis stoji preko zatvorene gomile igrača koji nije na potezu – ta gomila tada nije bitna.
+   * Na laptopu su gomile levo i desno, pa natpis stoji iznad sredine stola.
+   */
   function placeCaption() {
+    if (keys) {
+      const top = slotOf('center').getBoundingClientRect().top;
+      caption.style.top = `${Math.max(70, top - caption.offsetHeight - 28)}px`;
+      return;
+    }
     const c = centerOf(slotOf('closed', 1 - state.current));
     caption.style.top = `${c.y - caption.offsetHeight / 2}px`;
   }
 
   function say(key) {
-    caption.textContent = t(key);
+    // na laptopu neki natpisi imaju svoju verziju (ključ + 'K') sa tasterima umesto prsta
+    const kKey = `${key}K`;
+    if (keys && t(kKey) !== kKey) caption.innerHTML = t(kKey); // naš tekst, sa <kbd> oznakama tastera
+    else caption.textContent = t(key);
     caption.hidden = false;
     placeCaption();
     caption.classList.remove('show');
     void caption.offsetWidth; // ponovo pokreni animaciju pojavljivanja
     caption.classList.add('show');
-    return wait(Math.max(2200, t(key).length * 55));
+    return wait(Math.max(2200, caption.textContent.length * 55));
+  }
+
+  // ---------- tasteri (laptop) ----------
+  const keyBox = add(document.createElement('div'));
+  keyBox.className = 'demo-keys';
+  keyBox.hidden = true;
+  const pressed = new Set();
+  /** Pritisnuti tasteri se vide iznad gomila igrača, a isti tasteri svetle i u spisku ispod gomila. */
+  function showKeys(p) {
+    const a = slotOf('closed', p).getBoundingClientRect();
+    const b = slotOf('open', p).getBoundingClientRect();
+    keyBox.style.left = `${(Math.min(a.left, b.left) + Math.max(a.right, b.right)) / 2}px`;
+    keyBox.style.top = `${Math.min(a.top, b.top) - 24}px`;
+    keyBox.replaceChildren(...[...pressed].map((k) => Object.assign(document.createElement('kbd'), { textContent: k })));
+    keyBox.hidden = !pressed.size;
+    document.querySelectorAll('.key-help kbd').forEach((el) => el.classList.toggle('down', pressed.has(el.dataset.k)));
+  }
+  async function keyDown(p, what) {
+    pressed.add(KEYS[p][what]);
+    showKeys(p);
+    await wait(250);
+  }
+  function keyUp(p, what) {
+    pressed.delete(KEYS[p][what]);
+    showKeys(p);
   }
 
   // ---------- prst ----------
@@ -213,6 +251,7 @@ export function runDemo({ ui, sfx, t, caption }) {
   }
 
   async function hotStep(p, to, key) {
+    if (keys) return hotKeys(p, to, key);
     await fingerTo(centerOf(slotOf('closed', p)), p);
     await press(true);
     act({ type: 'FLIP', player: p });
@@ -235,7 +274,52 @@ export function runDemo({ ui, sfx, t, caption }) {
     await wait(800);
   }
 
+  /** Laptop: drži taster za zatvorenu gomilu, pa taster za cilj (ili pusti – karta pada na svoju). */
+  async function hotKeys(p, to, key) {
+    await keyDown(p, 'flip');
+    act({ type: 'FLIP', player: p });
+    ui.setHold({ player: p, hot: true, keys: true });
+    render();
+    sfx.flip();
+    if (key) await say(key);
+    else await wait(900); // igrač pogleda kartu
+    if (to === 'own') {
+      keyUp(p, 'flip');
+      await land(p, 'own', 'flipped');
+    } else {
+      const spot = slotOf(to === 'center' ? 'center' : 'open', to === 'center' ? 0 : 1 - p);
+      spot.classList.add('hover');
+      await keyDown(p, to);
+      await land(p, to, 'flipped');
+      spot.classList.remove('hover');
+      await wait(300);
+      keyUp(p, to);
+      keyUp(p, 'flip');
+    }
+    await wait(800);
+  }
+
+  /** Laptop: drži taster za otvorenu gomilu (karta se podigne), pa taster za cilj. */
+  async function openKeys(p, to) {
+    await keyDown(p, 'open');
+    const pile = state.players[p].open;
+    ui.setHold({ player: p, hot: false, keys: true, id: pile[pile.length - 1].id });
+    render();
+    sfx.pickup();
+    await wait(700);
+    const spot = slotOf(to === 'center' ? 'center' : 'open', to === 'center' ? 0 : 1 - p);
+    spot.classList.add('hover');
+    await keyDown(p, to);
+    await land(p, to, 'open');
+    spot.classList.remove('hover');
+    await wait(300);
+    keyUp(p, to);
+    keyUp(p, 'open');
+    await wait(800);
+  }
+
   async function openStep(p, to) {
+    if (keys) return openKeys(p, to);
     await fingerTo(centerOf(slotOf('open', p)), p);
     await press(true);
     ui.setHold({ player: p, hot: false });
@@ -257,16 +341,22 @@ export function runDemo({ ui, sfx, t, caption }) {
   }
 
   async function touchStep(p, afterKey) {
-    await fingerTo(centerOf(slotOf('closed', p)), p);
-    await press(true);
+    if (keys) await keyDown(p, 'flip');
+    else {
+      await fingerTo(centerOf(slotOf('closed', p)), p);
+      await press(true);
+    }
     const prev = state;
     const events = act({ type: 'FLIP', player: p });
     const touch = events.find((e) => e.type === 'touch');
     sfx.slap();
     caption.hidden = true; // TAČ poruka ima svoje tekstove za oba igrača
     const shown = ui.showTouch(touch);
-    await press(false);
-    hideFinger();
+    if (keys) keyUp(p, 'flip');
+    else {
+      await press(false);
+      hideFinger();
+    }
     await shown;
     check();
     // kaznena karta putuje sa dna protivnikove zatvorene na dno tvoje
@@ -317,6 +407,7 @@ export function runDemo({ ui, sfx, t, caption }) {
     temp.clear();
     spotted?.classList.remove('demo-spot');
     document.querySelectorAll('.slot.hover').forEach((el) => el.classList.remove('hover'));
+    document.querySelectorAll('.key-help kbd.down').forEach((el) => el.classList.remove('down'));
     caption.hidden = true;
     ui.setHold(null);
     ui.hideTouch();

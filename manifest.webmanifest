@@ -1,7 +1,7 @@
 {
   "name": "Tač – igra kartama",
   "short_name": "Tač",
-  "description": "Igra kartama za dva igrača na jednom telefonu.",
+  "description": "Igra kartama za dva igrača na jednom telefonu ili računaru.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

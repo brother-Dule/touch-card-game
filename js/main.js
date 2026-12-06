@@ -197,7 +197,9 @@ function applySettingsToPage() {
   optSound.checked = settings.sound;
   sfx.setEnabled(settings.sound);
   optKeys.checked = settings.keys;
-  document.body.classList.toggle('keys', settings.keys && !demo); // demonstracija je u rasporedu za telefon
+  document.body.classList.toggle('keys', settings.keys);
+  // uvod u meniju: telefon na stolu ili dva igrača ispred laptopa
+  document.querySelector('#menu .sub').dataset.i18n = settings.keys ? 'subK' : 'sub';
   optLang.value = settings.lang;
   setLang(settings.lang);
   updateStartLabel();
@@ -280,15 +282,14 @@ function startDemo() {
   menu.hidden = true;
   ui.setLocked(true);
   document.body.classList.add('demo');
-  document.body.classList.remove('keys'); // demonstracija pokazuje igru prstom, u rasporedu za telefon
   requestWakeLock();
-  demo = runDemo({ ui, sfx, t, caption: demoCaption });
+  // na laptopu demonstracija pokazuje tastere umesto prsta
+  demo = runDemo({ ui, sfx, t, caption: demoCaption, keys: settings.keys });
   demo.done.then(endDemo);
 }
 function endDemo() {
   demo = null;
   document.body.classList.remove('demo');
-  document.body.classList.toggle('keys', settings.keys);
   ui.setLocked(busy);
   if (state) {
     ui.render(state);

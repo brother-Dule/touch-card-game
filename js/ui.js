@@ -210,7 +210,7 @@ export function createUI({ onAction }) {
     const key = `${k.flip}:${t('keyFlip')}`;
     if (z.keyHelp.dataset.key === key) return;
     z.keyHelp.dataset.key = key;
-    const item = (letter, label, cls = '') => `<span class="${cls}"><kbd>${letter}</kbd>${label}</span>`;
+    const item = (letter, label, cls = '') => `<span class="${cls}"><kbd data-k="${letter}">${letter}</kbd>${label}</span>`;
     z.keyHelp.innerHTML =
       item(k.flip, t('keyFlip')) + item(k.open, t('keyOpen')) + item(k.center, t('keyCenter')) + item(k.opp, t('keyOpp')) + item(k.touch, t('touch'), 'k-touch');
   }

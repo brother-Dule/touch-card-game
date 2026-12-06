@@ -576,3 +576,34 @@ body.keys {
 .keys .overlay-msg .msg.top, .keys .win-side.top { transform: none; grid-column: 3; grid-row: 1; }
 .keys .overlay-msg .msg.bottom, .keys .win-side.bottom { grid-column: 1; grid-row: 1; }
 .keys .overlay-msg .big, .keys #again-btn { grid-column: 2; grid-row: 1; }
+
+/* demonstracija na laptopu: pritisnuti tasteri iznad gomila igrača */
+.keys .card.demo-fly { rotate: 0deg; }
+.demo-keys {
+  position: fixed;
+  z-index: 55;
+  display: flex;
+  gap: 10px;
+  translate: -50% -100%;
+  pointer-events: none;
+  animation: pop 0.2s ease-out;
+}
+.demo-keys[hidden] { display: none; }
+.demo-keys kbd, #demo-caption kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.15em 0.4em;
+  border-radius: 0.3em;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-bottom-width: 3px;
+  font: 800 1em/1.1 system-ui, sans-serif;
+  text-align: center;
+}
+.demo-keys kbd {
+  font-size: 30px;
+  color: #3b2c00;
+  background: var(--gold);
+  border-color: #a8871f;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+.key-help kbd.down { background: var(--gold); color: #3b2c00; border-color: #a8871f; }

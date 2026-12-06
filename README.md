@@ -1,6 +1,6 @@
 # Tač (Touch) – igra kartama za dva igrača
 
-Mobilna igra kartama za dva igrača na jednom telefonu. Telefon se stavi na sto između igrača, a svaki igrač ima svoje gomile na svom kraju ekrana.
+Igra kartama za dva igrača na jednom ekranu. Na telefonu: telefon se stavi na sto između igrača, a svaki igrač ima svoje gomile na svom kraju ekrana. Na laptopu: igrači sede jedan pored drugog i igraju tasterima (vidi [Igra na laptopu](#igra-na-laptopu-tastatura)).
 
 ## Pravila igre
 - **Cilj:** pobeđuje igrač koji se prvi reši svih svojih karata.
@@ -18,7 +18,7 @@ Mobilna igra kartama za dva igrača na jednom telefonu. Telefon se stavi na sto 
 - **Ručni TAČ** *(kad je automatski TAČ isključen)*: igra ne kažnjava sama. Svaki igrač ima dugme **TAČ!** na svom kraju ekrana. Kad protivnik propusti potez, igrač pritiska TAČ!, i to dok protivnik još igra ili pre nego što sam odigra svoj prvi potez posle njega. Prekršilac tada dobija kaznenu kartu, a ako je bio na potezu, red prelazi na drugog igrača. Isti prekršaj se prijavljuje samo jednom, a pritisak kada prekršaja nema ne radi ništa. Istek vremena se i u ovom modu kažnjava automatski.
 
 ## Kako se igra (demonstracija)
-U meniju dugme **Kako se igra** pokreće kratku animiranu partiju (oko minut) na pravom stolu: prst pokazuje kako se okreće i prevlači karta, šta biva kad karta nema gde, kako se igra na protivnikovu gomilu i kako izgleda TAČ. Svi potezi idu kroz pravi engine, uz kratka objašnjenja. Dugme ✕ prekida demonstraciju u svakom trenutku; tekuća partija i podešavanja ostaju netaknuti.
+U meniju dugme **Kako se igra** pokreće kratku animiranu partiju (oko minut) na pravom stolu: prst (na laptopu pritisnuti tasteri) pokazuje kako se okreće i prevlači karta, šta biva kad karta nema gde, kako se igra na protivnikovu gomilu i kako izgleda TAČ. Svi potezi idu kroz pravi engine, uz kratka objašnjenja. Dugme ✕ prekida demonstraciju u svakom trenutku; tekuća partija i podešavanja ostaju netaknuti.
 
 ## Igra na laptopu (tastatura)
 Dva igrača sede jedan pored drugog ispred istog ekrana. Sto je okrenut za 90°: igrač #1 ima gomile levo, a igrač #2 desno. Karte i tekst su uspravni za oba igrača. Ispod gomila svakog igrača piše koji taster šta radi.
@@ -36,7 +36,7 @@ Dva igrača sede jedan pored drugog ispred istog ekrana. Sto je okrenut za 90°:
 - Za sledeću kartu taster se pusti i pritisne ponovo. U ruci je uvek najviše jedna karta.
 - Kad je zatvorena gomila prazna, A (H) okreće otvorenu gomilu, ili je „Dalje“ ako je ostala jedna karta.
 - Tasteri igrača koji nije na potezu ne rade ništa, osim ručnog TAČ-a. Važe fizički tasteri, pa raspored tastature (engleski, norveški, srpski…) nije bitan.
-- Na računaru bez ekrana na dodir režim se uključi sam. U meniju se menja prekidačem **Igra na tastaturi**. Demonstracija „Kako se igra“ i dalje prikazuje igru prstom.
+- Na računaru bez ekrana na dodir režim se uključi sam. U meniju se menja prekidačem **Igra na tastaturi**. I demonstracija „Kako se igra“ je tada na stolu za laptop: umesto prsta se vide pritisnuti tasteri. Uvod u meniju takođe kaže da igrači sede jedan pored drugog ispred ekrana.
 
 ## Podešavanja
 - **Zvuk**: uključen/isključen. Zvuci karata (podizanje, spuštanje, okretanje, okretanje cele gomile, mešanje na početku), udarac dlanom za TAČ, zvonce kad istekne vreme, kucanje sata u poslednje 3 sekunde i fanfara za pobedu. Svi zvuci se sintetizuju u kodu (Web Audio), bez audio fajlova.
