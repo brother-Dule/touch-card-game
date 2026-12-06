@@ -20,6 +20,22 @@ Mobilna igra kartama za dva igrača na jednom telefonu. Telefon se stavi na sto 
 ## Kako se igra (demonstracija)
 U meniju dugme **Kako se igra** pokreće kratku animiranu partiju (oko minut) na pravom stolu: prst pokazuje kako se okreće i prevlači karta, šta biva kad karta nema gde, kako se igra na protivnikovu gomilu i kako izgleda TAČ. Svi potezi idu kroz pravi engine, uz kratka objašnjenja. Dugme ✕ prekida demonstraciju u svakom trenutku; tekuća partija i podešavanja ostaju netaknuti.
 
+## Igra na laptopu (tastatura)
+Dva igrača sede jedan pored drugog ispred istog ekrana. Sto je okrenut za 90°: igrač #1 ima gomile levo, a igrač #2 desno. Karte i tekst su uspravni za oba igrača. Ispod gomila svakog igrača piše koji taster šta radi.
+
+| | Levi igrač | Desni igrač |
+|---|---|---|
+| Okreni kartu (pritisni i drži) | A | L |
+| Na sredinu | S | K |
+| Na protivnikovu gomilu | D | J |
+| Ručni TAČ | Q | P |
+
+- Dok igrač drži A (L), okrenuta karta je podignuta iznad zatvorene gomile. S i D (K i J) je stavljaju na sredinu ili na protivnikovu gomilu. Kad igrač pusti taster, karta pada na njegovu otvorenu gomilu i red prelazi na protivnika.
+- S i D (K i J) bez držanja A (L) igraju kartu sa vrha otvorene gomile.
+- Kad je zatvorena gomila prazna, A (L) okreće otvorenu gomilu, ili je „Dalje“ ako je ostala jedna karta.
+- Tasteri igrača koji nije na potezu ne rade ništa, osim ručnog TAČ-a. Važe fizički tasteri, pa raspored tastature (engleski, norveški, srpski…) nije bitan.
+- Na računaru bez ekrana na dodir režim se uključi sam. U meniju se menja prekidačem **Igra na tastaturi**. Demonstracija „Kako se igra“ i dalje prikazuje igru prstom.
+
 ## Podešavanja
 - **Zvuk**: uključen/isključen. Zvuci karata (podizanje, spuštanje, okretanje, okretanje cele gomile, mešanje na početku), udarac dlanom za TAČ, zvonce kad istekne vreme, kucanje sata u poslednje 3 sekunde i fanfara za pobedu. Svi zvuci se sintetizuju u kodu (Web Audio), bez audio fajlova.
 - **Vremensko ograničenje**: uključeno/isključeno, a vreme za potez je 3, 5, 8 ili 10 s. Gradijent kreće od ivice ekrana igrača na potezu ka protivniku i povlači se kako vreme ističe, menjajući boju od zelene preko žute do crvene. Svako mora da igra: kad vreme istekne, sledeća karta iz zatvorene gomile ide na igračevu otvorenu (aplikacija je nikad ne igra u njegovu korist) i red prelazi na protivnika. Ako je igrač imao potez, dobija i TAČ. Vreme se vraća na početak samo kad igrač stavi kartu na sredinu ili na protivnika, i kad red pređe na drugog igrača. Vreme počinje da teče tek posle prvog poteza u partiji. Ako vreme istekne tri puta zaredom bez ijednog poteza, igra se pauzira i otvara se meni.
@@ -47,4 +63,5 @@ Zatim otvori http://localhost:8765. Testovi logike su na http://localhost:8765/t
 - `js/main.js`: povezuje delove, meni i podešavanja
 - `js/i18n.js`: prevodi
 - `js/demo.js`: demonstracija za početnike (scenarij i animacija)
+- `js/keys.js`: igra na laptopu, tasteri za dva igrača
 - `tests/`: testovi pravila (u pregledaču ili sa `node tests/engine.test.js`)

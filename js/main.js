@@ -4,8 +4,18 @@ import { TurnTimer } from './timer.js';
 import { LANGS, detectLang, setLang, t } from './i18n.js';
 import * as sfx from './audio.js';
 import { runDemo } from './demo.js';
+import { initKeys } from './keys.js';
 
-const DEFAULTS = { timer: true, seconds: 5, autoTouch: true, sound: true, lang: detectLang() };
+/** Računar bez ekrana na dodir, položen ekran: igra se tastaturom (laptop). */
+function looksLikeLaptop() {
+  try {
+    return !matchMedia('(pointer: coarse)').matches && innerWidth > innerHeight;
+  } catch {
+    return false;
+  }
+}
+
+const DEFAULTS = { timer: true, seconds: 5, autoTouch: true, sound: true, keys: looksLikeLaptop(), lang: detectLang() };
 const KEY = 'tac-settings';
 
 function loadSettings() {
@@ -173,6 +183,7 @@ const optSeconds = document.getElementById('opt-seconds');
 const optAuto = document.getElementById('opt-auto');
 const optLang = document.getElementById('opt-lang');
 const optSound = document.getElementById('opt-sound');
+const optKeys = document.getElementById('opt-keys');
 optLang.append(...Object.entries(LANGS).map(([code, name]) => new Option(name, code)));
 const rowSeconds = document.getElementById('row-seconds');
 const resumeBtn = document.getElementById('resume-btn');
@@ -185,6 +196,8 @@ function applySettingsToPage() {
   optAuto.checked = settings.autoTouch;
   optSound.checked = settings.sound;
   sfx.setEnabled(settings.sound);
+  optKeys.checked = settings.keys;
+  document.body.classList.toggle('keys', settings.keys && !demo); // demonstracija je u rasporedu za telefon
   optLang.value = settings.lang;
   setLang(settings.lang);
   updateStartLabel();
@@ -201,12 +214,13 @@ function readSettings() {
     seconds: +optSeconds.value,
     autoTouch: optAuto.checked,
     sound: optSound.checked,
+    keys: optKeys.checked,
     lang: optLang.value,
   };
   saveSettings();
   applySettingsToPage();
 }
-[optTimer, optSeconds, optAuto, optSound, optLang].forEach((el) => el.addEventListener('change', readSettings));
+[optTimer, optSeconds, optAuto, optSound, optKeys, optLang].forEach((el) => el.addEventListener('change', readSettings));
 
 function openMenu() {
   timer.pause();
@@ -266,6 +280,7 @@ function startDemo() {
   menu.hidden = true;
   ui.setLocked(true);
   document.body.classList.add('demo');
+  document.body.classList.remove('keys'); // demonstracija pokazuje igru prstom, u rasporedu za telefon
   requestWakeLock();
   demo = runDemo({ ui, sfx, t, caption: demoCaption });
   demo.done.then(endDemo);
@@ -273,6 +288,7 @@ function startDemo() {
 function endDemo() {
   demo = null;
   document.body.classList.remove('demo');
+  document.body.classList.toggle('keys', settings.keys);
   ui.setLocked(busy);
   if (state) {
     ui.render(state);
@@ -329,6 +345,14 @@ document.addEventListener('visibilitychange', () => {
 });
 
 applySettingsToPage();
+
+// laptop: tastatura radi samo u toku partije, dok je meni zatvoren
+initKeys({
+  enabled: () => settings.keys && menu.hidden && !demo,
+  getState: () => state,
+  act,
+  ui,
+});
 
 // Pomoć za testiranje: index.html?debug
 if (new URLSearchParams(location.search).has('debug')) {

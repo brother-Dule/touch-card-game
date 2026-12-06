@@ -1,6 +1,6 @@
 # Plan razvoja
 
-*Poslednja izmena: 23. 11. 2026. Ažurira se kad se korak završi ili promeni redosled.*
+*Poslednja izmena: 6. 12. 2026. Ažurira se kad se korak završi ili promeni redosled.*
 
 Ovo je plan **razvoja igre**. Poslovni koraci (firma, cene, nalozi, kampanje) su u [business/plan.md](business/plan.md). Oznake koraka ovde prate tamošnje korake.
 
@@ -11,6 +11,7 @@ Ovo je plan **razvoja igre**. Poslovni koraci (firma, cene, nalozi, kampanje) su
 - Sintetizovani zvuci, vibracija (Android), bez zumiranja na iPhone-u.
 - Demonstracija za početnike „Kako se igra“.
 - PWA: instalacija na početni ekran, rad bez interneta.
+- Igra na laptopu: dva igrača ispred jednog ekrana, sto okrenut za 90°, igra se tasterima (levi A, S, D, Q; desni L, K, J, P).
 
 ## Sledeće
 

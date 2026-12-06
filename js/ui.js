@@ -9,6 +9,13 @@ import { RANKS, SUITS, isRed, sourceCard } from './engine.js';
 import { t } from './i18n.js';
 import * as sfx from './audio.js';
 
+// laptop: tasteri svakog igrača (fizički tasteri, isti na svakom rasporedu tastature)
+export const KEYS = [
+  { flip: 'A', center: 'S', opp: 'D', touch: 'Q' },
+  { flip: 'L', center: 'K', opp: 'J', touch: 'P' },
+];
+const keysMode = () => document.body.classList.contains('keys');
+
 const TIME_COLORS = [
   [0.5, [76, 175, 80]],
   [0.25, [255, 179, 0]],
@@ -49,7 +56,8 @@ export function createUI({ onAction }) {
       </div>
       <div class="aside">
         <button class="touch-btn" type="button" data-i18n="touch">TAČ!</button>
-      </div>`;
+      </div>
+      <div class="key-help"></div>`;
     const q = (s) => el.querySelector(s);
     // okretanje otvorene gomile dugmetom (isto kao prevlačenje gomile na mesto zatvorene)
     q('.recycle-btn').addEventListener('pointerdown', (e) => {
@@ -74,6 +82,7 @@ export function createUI({ onAction }) {
       status: q('.status'),
       secs: q('.secs'),
       recycle: q('.recycle-btn'),
+      keyHelp: q('.key-help'),
     };
   }
 
@@ -154,6 +163,8 @@ export function createUI({ onAction }) {
   // ---------- render ----------
   function render(s) {
     state = s;
+    // tastatura: okrenuta karta je nestala iz ruke (odigrana, istek vremena, TAČ) ili je red prešao
+    if (hold?.keys && (s.current !== hold.player || !s.flipped || s.winner !== null)) hold = null;
     // red je prešao na protivnika ili je vruća karta nestala (istek vremena, TAČ…) – pusti kartu iz ruke
     if (drag && (drag.player !== s.current || s.winner !== null || (drag.hot && !s.flipped))) cancelDrag();
 
@@ -165,7 +176,9 @@ export function createUI({ onAction }) {
       lights[p].classList.toggle('on', active);
       const held = drag ?? hold;
       // okrenuta karta koju niko ne drži (ne bi trebalo da se desi) prikazuje se na zatvorenoj
-      const loose = active && s.flipped && !held?.hot;
+      // na tastaturi se okrenuta karta drži podignuta iznad zatvorene gomile
+      const loose = active && s.flipped && (!held?.hot || held.keys);
+      z.closed.classList.toggle('lifted', !!(loose && held?.keys));
       if (loose) renderSlot(z.closed, s.flipped);
       else renderSlot(z.closed, pl.closed.length ? {} : null, { faceDown: true, count: pl.closed.length });
       const lifting = held && !held.hot && held.player === p; // gornja karta otvorene je u ruci
@@ -179,9 +192,21 @@ export function createUI({ onAction }) {
       z.nClosed.textContent = pl.closed.length + (active && s.flipped ? 1 : 0);
       z.nOpen.textContent = pl.open.length - (lifting ? 1 : 0);
       z.status.textContent = active ? t('yourTurn') : t('wait');
+      renderKeyHelp(z, p);
     }
     const top = s.center[s.center.length - 1] ?? null;
     renderSlot(centerEl, top, { count: s.center.length });
+  }
+
+  /** Laptop: koji taster šta radi, ispod gomila igrača. */
+  function renderKeyHelp(z, p) {
+    const k = KEYS[p];
+    const key = `${k.flip}:${t('keyFlip')}`;
+    if (z.keyHelp.dataset.key === key) return;
+    z.keyHelp.dataset.key = key;
+    const item = (letter, label, cls = '') => `<span class="${cls}"><kbd>${letter}</kbd>${label}</span>`;
+    z.keyHelp.innerHTML =
+      item(k.flip, t('keyFlip')) + item(k.center, t('keyCenter')) + item(k.opp, t('keyOpp')) + item(k.touch, t('touch'), 'k-touch');
   }
 
   /** Gradijent od ivice igrača na potezu ka ivici protivnika; povlači se kako vreme ističe. */
@@ -189,7 +214,7 @@ export function createUI({ onAction }) {
     const rgb = TIME_COLORS.find(([min]) => fraction > min)?.[1] ?? TIME_COLORS[2][1];
     const c = (a) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a})`;
     const reach = Math.max(0, fraction) * 100;
-    const dir = player === 0 ? 'to top' : 'to bottom';
+    const dir = keysMode() ? (player === 0 ? 'to right' : 'to left') : player === 0 ? 'to top' : 'to bottom';
     glow.style.background = `linear-gradient(${dir}, ${c(0.7)} 0%, ${c(0.32)} ${reach * 0.55}%, ${c(0)} ${reach}%)`;
     glow.hidden = false;
     zones[player].secs.textContent = Math.ceil(msLeft / 1000);
@@ -242,7 +267,8 @@ export function createUI({ onAction }) {
   function moveGhost(x, y) {
     const g = drag.ghost;
     // karta je malo „ispred“ prsta (gledano od igrača) da se vidi šta je
-    const lift = g.offsetWidth * 0.5 * (state.current === 1 ? -1 : 1); // karta je položena: visina na ekranu = širina karte
+    // karta je položena: visina na ekranu = širina karte; na laptopu je uspravna i ide nagore za oba igrača
+    const lift = keysMode() ? g.offsetHeight * 0.3 : g.offsetWidth * 0.5 * (state.current === 1 ? -1 : 1);
     g.style.left = `${x - g.offsetWidth / 2}px`;
     g.style.top = `${y - g.offsetHeight / 2 - lift}px`;
     const over = dropSlot();
@@ -403,6 +429,8 @@ export function createUI({ onAction }) {
     setHold: (h) => {
       hold = h;
     },
+    getHold: () => hold,
+    dragging: () => !!drag,
     hideTouch: () => (touchOverlay.hidden = true),
     setTimer,
     clearTimer,
