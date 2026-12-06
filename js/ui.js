@@ -11,8 +11,8 @@ import * as sfx from './audio.js';
 
 // laptop: tasteri svakog igrača (fizički tasteri, isti na svakom rasporedu tastature)
 export const KEYS = [
-  { flip: 'A', center: 'S', opp: 'D', touch: 'Q' },
-  { flip: 'L', center: 'K', opp: 'J', touch: 'P' },
+  { flip: 'A', open: 'S', center: 'D', opp: 'F', touch: 'Q' },
+  { flip: 'H', open: 'J', center: 'K', opp: 'L', touch: 'P' },
 ];
 const keysMode = () => document.body.classList.contains('keys');
 
@@ -164,7 +164,11 @@ export function createUI({ onAction }) {
   function render(s) {
     state = s;
     // tastatura: okrenuta karta je nestala iz ruke (odigrana, istek vremena, TAČ) ili je red prešao
-    if (hold?.keys && (s.current !== hold.player || !s.flipped || s.winner !== null)) hold = null;
+    if (hold?.keys) {
+      const top = s.players[hold.player].open.at(-1);
+      const gone = hold.hot ? !s.flipped : top?.id !== hold.id; // karta sa otvorene: odigrana ili vraćena
+      if (s.current !== hold.player || s.winner !== null || gone) hold = null;
+    }
     // red je prešao na protivnika ili je vruća karta nestala (istek vremena, TAČ…) – pusti kartu iz ruke
     if (drag && (drag.player !== s.current || s.winner !== null || (drag.hot && !s.flipped))) cancelDrag();
 
@@ -181,7 +185,9 @@ export function createUI({ onAction }) {
       z.closed.classList.toggle('lifted', !!(loose && held?.keys));
       if (loose) renderSlot(z.closed, s.flipped);
       else renderSlot(z.closed, pl.closed.length ? {} : null, { faceDown: true, count: pl.closed.length });
-      const lifting = held && !held.hot && held.player === p; // gornja karta otvorene je u ruci
+      // gornja karta otvorene je u ruci (prst); tastatura je ostavlja na gomili, samo podignutu
+      const lifting = held && !held.hot && !held.keys && held.player === p;
+      z.open.classList.toggle('lifted', !!(held?.keys && !held.hot && held.player === p));
       renderOpen(z.open, pl.open, lifting);
       z.closed.classList.toggle('can-flip', active && !s.flipped);
       // prazna zatvorena: dugme za okretanje otvorene gomile (jedna karta se ne okreće – samo „Dalje“)
@@ -206,7 +212,7 @@ export function createUI({ onAction }) {
     z.keyHelp.dataset.key = key;
     const item = (letter, label, cls = '') => `<span class="${cls}"><kbd>${letter}</kbd>${label}</span>`;
     z.keyHelp.innerHTML =
-      item(k.flip, t('keyFlip')) + item(k.center, t('keyCenter')) + item(k.opp, t('keyOpp')) + item(k.touch, t('touch'), 'k-touch');
+      item(k.flip, t('keyFlip')) + item(k.open, t('keyOpen')) + item(k.center, t('keyCenter')) + item(k.opp, t('keyOpp')) + item(k.touch, t('touch'), 'k-touch');
   }
 
   /** Gradijent od ivice igrača na potezu ka ivici protivnika; povlači se kako vreme ističe. */

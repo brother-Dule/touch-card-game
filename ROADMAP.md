@@ -11,7 +11,7 @@ Ovo je plan **razvoja igre**. Poslovni koraci (firma, cene, nalozi, kampanje) su
 - Sintetizovani zvuci, vibracija (Android), bez zumiranja na iPhone-u.
 - Demonstracija za početnike „Kako se igra“.
 - PWA: instalacija na početni ekran, rad bez interneta.
-- Igra na laptopu: dva igrača ispred jednog ekrana, sto okrenut za 90°, igra se tasterima (levi A, S, D, Q; desni L, K, J, P).
+- Igra na laptopu: dva igrača ispred jednog ekrana, sto okrenut za 90°, igra se tasterima (levi A, S, D, F, Q; desni H, J, K, L, P), karta se uvek prvo uzme u ruku.
 
 ## Sledeće
 

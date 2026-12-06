@@ -25,14 +25,16 @@ Dva igrača sede jedan pored drugog ispred istog ekrana. Sto je okrenut za 90°:
 
 | | Levi igrač | Desni igrač |
 |---|---|---|
-| Okreni kartu (pritisni i drži) | A | L |
-| Na sredinu | S | K |
-| Na protivnikovu gomilu | D | J |
+| Drži: okreni kartu sa zatvorene gomile | A | H |
+| Drži: uzmi kartu sa vrha otvorene gomile | S | J |
+| Spusti kartu na sredinu | D | K |
+| Spusti kartu na protivnikovu gomilu | F | L |
 | Ručni TAČ | Q | P |
 
-- Dok igrač drži A (L), okrenuta karta je podignuta iznad zatvorene gomile. S i D (K i J) je stavljaju na sredinu ili na protivnikovu gomilu. Kad igrač pusti taster, karta pada na njegovu otvorenu gomilu i red prelazi na protivnika.
-- S i D (K i J) bez držanja A (L) igraju kartu sa vrha otvorene gomile.
-- Kad je zatvorena gomila prazna, A (L) okreće otvorenu gomilu, ili je „Dalje“ ako je ostala jedna karta.
+- Kao i prstom, karta se uvek prvo uzme u ruku. Karta u ruci je podignuta iznad svoje gomile, a D i F (K i L) je spuštaju. Bez karte u ruci D i F ne rade ništa.
+- Kad igrač pusti A (H), okrenuta karta pada na njegovu otvorenu gomilu i red prelazi na protivnika. Kad pusti S (J), karta sa otvorene se vraća na mesto.
+- Za sledeću kartu taster se pusti i pritisne ponovo. U ruci je uvek najviše jedna karta.
+- Kad je zatvorena gomila prazna, A (H) okreće otvorenu gomilu, ili je „Dalje“ ako je ostala jedna karta.
 - Tasteri igrača koji nije na potezu ne rade ništa, osim ručnog TAČ-a. Važe fizički tasteri, pa raspored tastature (engleski, norveški, srpski…) nije bitan.
 - Na računaru bez ekrana na dodir režim se uključi sam. U meniju se menja prekidačem **Igra na tastaturi**. Demonstracija „Kako se igra“ i dalje prikazuje igru prstom.
 
